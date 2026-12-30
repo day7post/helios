@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Helios · 赫利俄斯 — 辐射级联全局光照、发光流体与手写 WASM SIMD 即时编译器</title>
+  <meta name="description" content="零依赖手写 AST→WebAssembly v128 SIMD 即时编译器、Radiance Cascades 1024向实时全局光照、红黑超松弛流体力学与物理模态声学实验台。" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="helios-canvas" aria-label="Helios 实时辐射级联全局光照与流体光学腔体"></canvas>
+
+  <div id="webgl-fallback" class="fallback-notice" hidden>
+    当前浏览器环境未启用 WebGL2，请开启硬件加速后刷新以运行 1024 向辐射级联全局光照管线。
+  </div>
+
+  <!-- Top Optical Micrometer Bar -->
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <span class="status-beacon" aria-hidden="true"></span>
+      <span class="brand-title">Helios</span>
+      <span class="brand-sub">赫利俄斯光学干涉腔</span>
+    </div>
+
+    <nav class="preset-strip" aria-label="光学实验预设">
+      <button type="button" class="pill-btn is-active" data-preset="solar-prism">日珥棱镜</button>
+      <button type="button" class="pill-btn" data-preset="double-slit">双缝谐振</button>
+      <button type="button" class="pill-btn" data-preset="blackhole-accretion">黑洞吸积</button>
+      <button type="button" class="pill-btn" data-preset="caustic-labyrinth">焦散迷宫</button>
+    </nav>
+
+    <div class="telemetry-cluster">
+      <div class="readout" title="实时渲染帧率与单帧内核耗时">
+        <span id="stat-fps">60 FPS</span>
+        <span class="sep">/</span>
+        <span id="stat-kernel">850 µs</span>
+        <span class="sep">/</span>
+        <span id="stat-wasm" class="cyan-ink">SIMD</span>
+      </div>
+      <button type="button" id="btn-audio" class="pill-btn">声学共鸣</button>
+      <button type="button" id="btn-toggle-drawer" class="pill-btn accent-outline" aria-expanded="false" aria-controls="compiler-drawer">
+        内核与编译器
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Live AST -> Raw WebAssembly v128 SIMD JIT Inspector Drawer -->
+  <aside id="compiler-drawer" class="compiler-drawer" aria-label="手写 WebAssembly SIMD 即时编译器与基准测试" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 class="drawer-title">手写 AST → WASM v128 SIMD 即时编译器</h2>
+        <p class="drawer-desc">零外部工具链，实时发射 IEEE/W3C <code>0xFD f32x4</code> 向量字节码驱动流函数旋度场 <code>∇ × ψ(x, y, t)</code>。</p>
+      </div>
+      <button type="button" id="btn-close-drawer" class="icon-close" aria-label="收起面板">×</button>
+    </div>
+
+    <label class="field-label" for="jit-formula">流函数方程 <code>psi(x, y, t)</code>（支持 <code>sin cos tanh sqrt abs min max hypot pi tau</code>）</label>
+    <textarea id="jit-formula" class="formula-editor" rows="2" spellcheck="false"></textarea>
+    <div id="jit-status" class="jit-status" data-state="ok">WASM v128 SIMD 就绪</div>
+
+    <div class="slider-row">
+      <label for="jit-strength">旋度场耦合强度</label>
+      <input id="jit-strength" type="range" min="0" max="16" step="0.2" value="4.5" />
+      <span id="jit-strength-val" class="mono-val">4.5</span>
+    </div>
+
+    <div class="code-panel-head">
+      <span>实时发射的原生 WASM SIMD 字节码反汇编</span>
+      <span class="cyan-ink">4-Wide f32x4</span>
+    </div>
+    <pre id="jit-disasm" class="bytecode-dump"></pre>
+
+    <div class="bench-section">
+      <button type="button" id="btn-run-bench" class="bench-btn">运行浏览器实测加速基准</button>
+      <pre id="bench-output" class="bench-output">点击上方按钮，在当前硬件上现场对比「朴素 OOP + 逐像素光线步进」与「SoA + 手写 WASM SIMD + 辐射级联」。</pre>
+    </div>
+  </aside>
+
+  <!-- Bottom Optical Instrument Dock -->
+  <footer class="bottom-dock" aria-label="物理画笔与诊断透视工作台">
+    <div class="dock-group" role="group" aria-label="腔体雕刻工具">
+      <button type="button" class="tool-btn is-active" data-tool="plasma">发光流体</button>
+      <button type="button" class="tool-btn" data-tool="occluder">黑曜石遮体</button>
+      <button type="button" class="tool-btn" data-tool="prism">水晶棱镜</button>
+      <button type="button" class="tool-btn" data-tool="vortex">引力涡源</button>
+      <button type="button" class="tool-btn" data-tool="erase">擦除</button>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div id="spectrum-swatches" class="swatch-strip" role="group" aria-label="发射黑体光谱"></div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div class="dock-group" role="group" aria-label="光学与物理透视模式">
+      <button type="button" class="tool-btn is-active" data-view="0">全局光照</button>
+      <button type="button" class="tool-btn" data-view="1">级联探针</button>
+      <button type="button" class="tool-btn" data-view="2">距离等势场</button>
+      <button type="button" class="tool-btn" data-view="3">旋度流场</button>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div class="dock-group">
+      <button type="button" id="btn-autoinject" class="tool-btn is-active">持续源: 开</button>
+      <button type="button" id="btn-clear" class="tool-btn">清空</button>
+    </div>
+  </footer>
+
+  <script type="module" src="./dist/app.js"></script>
+</body>
+</html>
