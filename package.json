@@ -1,0 +1,31 @@
+{
+  "name": "helios-engine",
+  "version": "1.0.0",
+  "description": "Real-time Radiance Cascades 2D Global Illumination, Navier-Stokes luminescent fluid solver, and zero-dependency AST-to-WebAssembly-SIMD JIT compiler.",
+  "type": "module",
+  "license": "MIT",
+  "author": "7 (@day7post)",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "bench": "node scripts/bench.ts",
+    "audit": "node scripts/invariant-audit.ts",
+    "verify": "npm run typecheck && npm test && npm run audit && npm run bench && npm run build"
+  },
+  "keywords": [
+    "radiance-cascades",
+    "global-illumination",
+    "webassembly",
+    "wasm-simd",
+    "jit-compiler",
+    "navier-stokes",
+    "fluid-simulation",
+    "webgl2",
+    "property-based-testing"
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
